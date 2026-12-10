@@ -81,15 +81,45 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 #bAtk{left:calc(14px + var(--sl));bottom:calc(14px + var(--sb))}
 #bAct{left:calc(112px + var(--sl));bottom:calc(20px + var(--sb))}
 #bAct.dim{opacity:.4}
-#bSneak{left:calc(20px + var(--sl));bottom:calc(114px + var(--sb))}
-#bRun{left:calc(82px + var(--sl));bottom:calc(104px + var(--sb))}
-#bBag{left:calc(144px + var(--sl));bottom:calc(104px + var(--sb))}
-#ctxs{position:absolute;left:calc(14px + var(--sl));bottom:calc(176px + var(--sb));display:flex;gap:6px;flex-wrap:wrap;max-width:300px}
+#bPush{left:calc(106px + var(--sl));bottom:calc(100px + var(--sb))}
+#bSneak{left:calc(14px + var(--sl));bottom:calc(164px + var(--sb))}
+#bRun{left:calc(72px + var(--sl));bottom:calc(164px + var(--sb))}
+#bBag{left:calc(130px + var(--sl));bottom:calc(164px + var(--sb))}
+#bBuild{left:calc(188px + var(--sl));bottom:calc(164px + var(--sb))}
+#ctxs{position:absolute;left:calc(14px + var(--sl));bottom:calc(224px + var(--sb));display:flex;gap:6px;flex-wrap:wrap;max-width:300px}
+.drv #bPush,.drv #bSneak,.drv #bRun,.drv #bBuild,.drv #ctxs{display:none}
+#bBuild span{font-size:9px;letter-spacing:-.2px}
+.bld #bBuild{background:rgba(212,164,65,.45);border-color:#d9a441}
+#carHud{position:absolute;left:50%;bottom:calc(86px + var(--sb));transform:translateX(-50%);display:none;grid-template-columns:auto 110px;gap:3px 9px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:11px;padding:6px 11px;font-size:11.5px;color:var(--mut)}
+.drv #carHud{display:grid}
+#carHud b{grid-column:1/3;font-size:17px;color:var(--ink);text-align:center}
+#bplace{position:absolute;left:50%;bottom:calc(86px + var(--sb));transform:translateX(-50%);display:none;align-items:center;gap:8px;background:rgba(13,16,15,.88);border:1px solid #d9a441;border-radius:12px;padding:6px 8px 6px 12px}
+.bld #bplace{display:flex}
+#bplace div{display:grid;font-size:13px;min-width:120px}#bplace small{color:var(--mut);font-size:11px}
+#qp{position:absolute;right:calc(8px + var(--sr));top:calc(146px + var(--st));width:min(230px,34vw);text-align:left;display:grid;gap:2px;background:var(--glass);border:1px solid rgba(242,201,76,.45);border-radius:11px;padding:6px 9px}
+#qp small{font-size:10px;color:#f2c94c;letter-spacing:.06em;text-transform:uppercase;display:flex;justify-content:space-between}
+#qp b{font-size:13px;font-weight:600}#qp span{font-size:11px;color:var(--mut);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#qp .bar{margin-top:2px}#qp .bar i{background:#f2c94c}
+#qmark{position:absolute;transform:translate(-50%,-100%);display:grid;justify-items:center;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}
+#qmark i{display:block;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:13px solid #f2c94c}
+#qmark.edge{transform:translate(-50%,-50%)}#qmark.edge i{border-top:9px solid transparent;border-bottom:9px solid transparent;border-left:15px solid #f2c94c;border-right:0}
+#qmark b{font-size:11px;font-weight:700;color:#ffe7a0;text-shadow:0 1px 2px #000}
+#zind i{position:absolute;width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:14px solid rgba(230,60,40,.95);filter:drop-shadow(0 0 3px rgba(255,40,20,.7));pointer-events:none}
+#qdone{position:absolute;left:50%;top:calc(52px + var(--st));transform:translateX(-50%);display:grid;gap:2px;justify-items:center;text-align:center;background:rgba(14,18,12,.9);border:1px solid #f2c94c;border-radius:12px;padding:7px 14px;max-width:min(440px,52vw);animation:qd .45s ease-out;pointer-events:none}
+#qdone b{font-size:15px;color:#ffe7a0}#qdone small{font-size:12px;color:var(--ink)}#qdone em{font-style:normal;font-size:12px;color:var(--mut)}
+@keyframes qd{from{opacity:0;transform:translate(-50%,10px) scale(.95)}}
+.ic.em{display:inline-grid;place-items:center;background:#1f2421!important;font-style:normal;font-size:24px;line-height:1}
+.chip .ic.em{font-size:14px}.qs .ic.em{font-size:26px}
+.qcard{background:#1c221e;border:1px solid rgba(242,201,76,.4);border-radius:12px;padding:10px 12px;display:grid;gap:4px}
+.qcard small{color:#f2c94c;font-size:11px}.qcard b{font-size:16px}.qcard p{margin:0;color:var(--ink);font-size:13.5px;line-height:1.4}
+.ql{display:flex;gap:8px;align-items:center;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13.5px;color:var(--mut)}
+.ql i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#232a26;font-style:normal;font-size:11px;flex:none}
+.ql.ok{color:var(--ink)}.ql.ok i{background:#4f6e35;color:#fff}.ql.cur{color:#ffe7a0}.ql.cur i{background:#8a6d1f;color:#fff}.ql small{margin-left:auto}
 .pill{border-radius:18px;padding:8px 13px;background:rgba(160,130,90,.42);border:1.5px solid #a0825a;font-size:13px;min-height:38px}
 #joy{position:absolute;width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;border:2px solid rgba(233,228,214,.22);background:rgba(233,228,214,.05);opacity:.42;transition:opacity .15s}
 #joy.on{opacity:1}
 #knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(233,228,214,.3);border:2px solid rgba(233,228,214,.55)}
-@media (max-height:420px){#vit{width:138px}.st{height:12px}#mmw{width:80px;height:80px}#mm{left:-24px;top:-24px}}
+@media (max-height:420px){#vit{width:138px}.st{height:12px}#mmw{width:80px;height:80px}#mm{left:-24px;top:-24px}#qp{top:calc(132px + var(--st))}}
 </style>
 <canvas id="gl"></canvas>
 <div id="vig"></div><div id="hurt"></div>
@@ -109,6 +139,14 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   <div id="prog" class="off"><span id="progL"></span><i><b id="progB"></b></i></div>
   <div id="quick"></div>
   <div id="ctxs"></div>
+  <div id="zind"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="qmark" style="display:none"><i id="qmA"></i><b id="qmD"></b></div>
+  <button id="qp" class="off"><small><span>Misión</span><span id="qpP"></span></small><b id="qpT"></b><span id="qpD"></span><div class="bar"><i id="qpB"></i></div></button>
+  <div id="qdone" class="off"></div>
+  <div id="carHud"><b id="chS">0 km/h</b><span>Gasolina</span><div class="bar"><i id="chF" style="background:#e0a030"></i></div><span>Estado</span><div class="bar"><i id="chH" style="background:#9fd36b"></i></div></div>
+  <div id="bplace"><div><b id="bpN"></b><small id="bpM"></small></div><button id="bpGo" class="sb pri">Colocar</button><button id="bpX" class="sb">Cancelar</button></div>
+  <button id="bPush" class="btn sm" aria-label="Empujar"><svg viewBox="0 0 24 24"><path d="M4 12h9 M10 8l4 4-4 4 M17 5v14 M20 7v10"/></svg><span>Empujar</span></button>
+  <button id="bBuild" class="btn sm" aria-label="Construir"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6z M11 7L3 15l3 3 8-8 M5 21l2-2"/></svg><span>Construir</span></button>
   <button id="bSneak" class="btn sm" aria-label="Sigilo"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M8 21l2-5-3-2 3-5 4 3 3 1 M14 16l3 5"/></svg><span>Sigilo</span></button>
   <button id="bRun" class="btn sm" aria-label="Correr"><svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6-2-3 4-5 3 4h3 M6 11l3-3"/></svg><span>Correr</span></button>
   <button id="bBag" class="btn sm" aria-label="Mochila"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7z M9 8V6a3 3 0 0 1 6 0v2"/></svg><span>Mochila</span></button>
@@ -201,6 +239,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   <p class="sub">Tu oficio decide tus habilidades de partida y lo que llevas encima.</p>
   <div id="pg" class="pg"></div>
   <div class="opts">
+    <label><input type="checkbox" id="oGuide" checked> Guía con misiones paso a paso</label>
     <label><input type="checkbox" id="oKit" checked> Kit inicial: mochila y arma básica</label>
     <label>Zombis <select id="oDen"><option value="0">Pocos</option><option value="1" selected>Normal</option><option value="2">Muchos</option></select></label>
     <label>Botín <select id="oLoot"><option value="0">Escaso</option><option value="1" selected>Normal</option><option value="2">Abundante</option></select></label>

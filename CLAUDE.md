@@ -5,14 +5,16 @@ Juego three.js (r160) de supervivencia zombi, móvil en horizontal y PC. El due�
 ## Comandos
 - `npm run dev` · `npm run build` · `npm run lint` · `npm test`
 - Tests en local sin GPU: `CHROME_PATH=/usr/bin/google-chrome npm test` (usa SwiftShader).
-- Depuración en el navegador: abrir con `?debug` → `__dbg()` estado, `__info()` draw calls/triángulos/fps, `__t.*` atajos (`spawn`, `zhere`, `killnear`, `give`, `night`, `noon`, `tp`, `tpT`, `save`, `zoom`...).
+- Depuración en el navegador: abrir con `?debug` → `__dbg()` estado, `__info()` draw calls/triángulos/fps, `__t.*` atajos (`spawn`, `zhere`, `zat`, `killnear`, `give`, `gather`, `night`, `noon`, `rain`, `tp`, `at`, `tpT`, `save`, `zoom`, `build`/`place`/`endb`, `encl`, `car`/`carIn`/`carOut`/`carSt`, `keys`, `joy`, `shove`, `q`/`qset`...).
+- En los tests, las acciones con barra (construir, talar…) van en tiempo de juego y sin GPU el juego va lento: espera con `waitAct(page)` en vez de un `waitForTimeout` fijo.
 
 ## Arquitectura actual
 - `src/game.js` es todavía casi monolítico (~1000 líneas) y comparte estado mutable global (`S` mundo, `P` jugador, `Z` zombis, `W3` escena, `running/paused/dead`, `zoom`, `sheet`...). Secciones marcadas con `/* ===== nombre ===== */`: estado, generación del mapa, objetos, audio, three.js, efectos, personajes, LOS/visión, entidades, jugador, interacción, actualización, render, interfaz, controles, guardado, menús, arranque, depuración.
-- Ya separados (puros, sin estado): `src/core/util.js` (tamaño del mapa 128×128, tipos de casilla, `K(x,y)`, rnd...), `src/data/items.js` (ITEMS, LOOT, RECIPES, SKILLS, PROFS).
+- Ya separados (puros, sin estado): `src/core/util.js` (mapa 192×128: ciudad en x<128 y campo al este; tipos de casilla, `K(x,y)`, rnd...), `src/data/items.js` (ITEMS, LOOT, RECIPES, SKILLS, PROFS), `src/data/builds.js` (lo que se construye), `src/data/quests.js` (misiones guiadas y retos; `goal(c)` devuelve `[hecho,total]`).
+- Sistemas nuevos en game.js: coches (sección «coches»: rectángulo 4,3×1,85, `CARF` dice hacia dónde mira el morro de cada modelo; aparcados ocupan casillas de `S.furn` con `{t:'coche',car:i}`), construir (`BM` modo colocar, `S.fence` vallas/portones/empalizadas con vida y casilla base), lluvia (`S.wx`), misiones (`S.q`, contadores en `P.st`), refugio (`S.ref`: parcela, cabaña, cobertizo, pozo).
 - Render: `InstancedMesh` troceado por chunks con frustum culling; `patch(mat,o)` inyecta en los shaders el recorte de paredes, la niebla de guerra y el desvanecido (`fade:1` techos/árboles por fragmento, `fade:2` muebles/coches por objeto).
 - Modelos en `public/m/*.glb` (meshopt). Se cargan con `murl(n)`.
-- Guardado: `localStorage` con formato v2 (`mw`). Si cambias el formato, sube la versión y acepta que las partidas viejas se descarten o escribe una migración.
+- Guardado: `localStorage` con formato v3 (`SAVEV`, `mw`, `mh`). Si cambias el formato o el tamaño del mapa, sube la versión y acepta que las partidas viejas se descarten o escribe una migración.
 
 ## Cómo seguir dividiendo game.js (hacerlo poco a poco, con tests verdes en cada paso)
 1. Mover el estado compartido a `src/core/state.js` como un objeto (`export const G={S:null,P:null,Z:[],...}`) y sustituir los `let` sueltos por `G.S`, `G.P`... Así los módulos pueden leer y escribir sin importaciones cíclicas de `let`.
@@ -33,5 +35,7 @@ Juego three.js (r160) de supervivencia zombi, móvil en horizontal y PC. El due�
 - [ ] Dividir game.js en módulos (ver arriba)
 - [ ] Guardado en la nube (Firebase/Supabase) para jugar en móvil y PC con la misma partida
 - [ ] Más tipos de zombi y armas de fuego con ruido
-- [ ] Vehículos conducibles
+- [x] Vehículos conducibles
+- [x] Refugio con construcción y misiones guiadas
+- [ ] Iconos propios para bidón y cuerda (ahora emoji), huerto, más sitios para refugio
 - [ ] Multijugador cooperativo (servidor en el VPS de Contabo)

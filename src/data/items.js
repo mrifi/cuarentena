@@ -1,5 +1,5 @@
 // datos del juego: objetos, botín, recetas, habilidades y profesiones
-import {$,MW,MH,WH,G,ROAD,SIDE,WOOD,WALL,DOOR,DOPEN,WIN,WINB,TREE,TILE,DBROK,SFLOOR,WATER,CARPET,K,oob,rnd,ri,pick,clamp,hs,roadM,D4,D8,esc} from '../core/util.js';
+import {$,MW,MH,WH,CITYW,DIRT,FENCE,GATE,GATEO,PALI,G,ROAD,SIDE,WOOD,WALL,DOOR,DOPEN,WIN,WINB,TREE,TILE,DBROK,SFLOOR,WATER,CARPET,K,oob,rnd,ri,pick,clamp,hs,roadM,D4,D8,esc} from '../core/util.js';
 
 const ITEMS={
  lata:{n:'Lata de comida',k:'f',w:.6,food:30,water:-2,ic:0},
@@ -34,7 +34,9 @@ const ITEMS={
  mechero:{n:'Mechero',k:'t',w:.05,ic:22,desc:'Herramienta: encender fuego'},
  olla:{n:'Olla',k:'t',w:1,ic:23,desc:'Herramienta: hervir y cocinar'},
  linterna:{n:'Linterna',k:'p',w:.4,ic:18,desc:'Se enciende sola de noche'},
- mochila:{n:'Mochila',k:'p',w:.5,ic:19,desc:'+12 de capacidad'}
+ mochila:{n:'Mochila',k:'p',w:.5,ic:19,desc:'+12 de capacidad'},
+ gasolina:{n:'Bidón de gasolina',k:'m',w:4,em:'⛽',desc:'Junto a un coche: medio depósito'},
+ cuerda:{n:'Cuerda',k:'m',w:.3,em:'🪢',desc:'Para reparar el pozo'}
 };
 const FIST={n:'Puños',cat:'fist',dmg:5,rng:.9,cd:.5,kd:.4,ns:2};
 const LOOT={
@@ -42,11 +44,11 @@ const LOOT={
  cocina:[0,3,{lata:4,patatas:2,cuchillo:1.3,sarten:1,choco:2,cafe:1.4,agua:1,olla:1,mechero:.8,vacia:.7}],
  armario:[0,2,{mochila:.7,bate:.7,camiseta:2.5,venda:1,linterna:.8,palanca:.25}],
  mesita:[0,2,{pastillas:2,venda:2,choco:1,linterna:.7,cafe:.5,mechero:.6}],
- estanteria:[0,2,{martillo:1,tablon:1.4,clavos:1.6,sierra:.6,linterna:.7,hacha:.2,botiquin:.4,camiseta:.8}],
+ estanteria:[0,2,{martillo:1,tablon:1.4,clavos:1.6,sierra:.6,linterna:.7,hacha:.25,botiquin:.4,camiseta:.8,gasolina:.15,cuerda:.25}],
  tienda:[1,3,{lata:3,agua:3,refresco:2,patatas:3,choco:2,cafe:1.5,pastillas:.6,venda:.8,pan:1,mechero:.5}],
  caja:[0,2,{choco:2,pastillas:1,linterna:.5,mechero:.8}],
- almacen:[1,3,{tablon:3,martillo:1.4,clavos:2.5,palanca:1.1,sierra:1,hacha:.6,linterna:.6,botiquin:.3,mochila:.4}],
- coche:[0,2,{agua:1.2,choco:1,linterna:.8,palanca:.6,botiquin:.4,refresco:1,mechero:.6}],
+ almacen:[1,3,{tablon:3,martillo:1.4,clavos:2.5,palanca:1.1,sierra:1,hacha:.6,linterna:.6,botiquin:.3,mochila:.4,gasolina:.9,cuerda:.4}],
+ coche:[0,2,{agua:1.2,choco:1,linterna:.8,palanca:.6,botiquin:.4,refresco:1,mechero:.6,gasolina:.35}],
  zombi:[1,1,{choco:1,pastillas:1,venda:1,agua:.8,patatas:1,cuchillo:.4,linterna:.3,camiseta:1,mechero:.5}],
  comoda:[0,2,{camiseta:2.2,venda:1,pastillas:.8,linterna:.5,mechero:.4,trapos:.6}],
  escritorio:[0,2,{pastillas:1,choco:1,mechero:.6,linterna:.5,clavos:.5,cafe:.5}],
@@ -54,15 +56,16 @@ const LOOT={
  lavadora:[0,1,{camiseta:2,trapos:1.2}],
  frigo:[1,3,{agua:3,refresco:4,cafe:1.2}],
  basura:[0,2,{trapos:1,camiseta:.8,vacia:1.2,patatas:.5,clavos:.5,tablon:.3}],
- bidon:[0,1,{clavos:.6,trapos:.8,mechero:.3}]
+ bidon:[0,1,{clavos:.6,trapos:.8,mechero:.3,gasolina:.5}]
 };
 const FN={nevera:'Nevera',cocina:'Encimera',armario:'Armario',mesita:'Mesita',estanteria:'Estantería',tienda:'Estante',caja:'Caja registradora',almacen:'Cajas',cama:'Cama',sofa:'Sofá',coche:'Coche',hoguera:'Hoguera',
  comoda:'Cómoda',escritorio:'Escritorio',mesa:'Mesa',sillon:'Sillón',tv:'Mueble de la tele',lampara:'Lámpara',lavadora:'Lavadora',inodoro:'Inodoro',banera:'Bañera',lavabo:'Lavabo',frigo:'Nevera de bebidas',
- basura:'Contenedor',cubo:'Cubo de basura',bidon:'Bidón',buzon:'Buzón',farola:'Farola',banco:'Banco'};
+ basura:'Contenedor',cubo:'Cubo de basura',bidon:'Bidón',buzon:'Buzón',farola:'Farola',banco:'Banco',
+ estufa:'Estufa de leña',pozo:'Pozo',cajon:'Caja de almacén',barril:'Barril de lluvia',catre:'Catre'};
 // muebles que no se registran (solo decorado o se desmontan)
-const NOLOOT=new Set(['cama','sofa','mesa','sillon','tv','lampara','inodoro','banera','buzon','farola','banco']);
+const NOLOOT=new Set(['cama','sofa','mesa','sillon','tv','lampara','inodoro','banera','buzon','farola','banco','estufa','pozo','barril','catre']);
 // lo que no se puede desmontar en tablones (metal, loza, coches, fuego)
-const NODIS=new Set(['coche','hoguera','inodoro','banera','farola','buzon','basura','cubo','bidon','frigo','lavadora','nevera']);
+const NODIS=new Set(['coche','hoguera','inodoro','banera','farola','buzon','basura','cubo','bidon','frigo','lavadora','nevera','estufa','pozo']);
 LOOT.cubo=[0,1,{trapos:1,vacia:1,patatas:.4,camiseta:.4}];
 const FOODG=['lata','patatas','manzana','pan'];
 const RECIPES=[
@@ -72,7 +75,7 @@ const RECIPES=[
  {n:'Serrar tronco',in:{tronco:1},tools:['sierra'],out:{tablon:3},t:3.5,xp:['carpinteria',10],snd:'saw',bonus:'carp'},
  {n:'Lanza de madera',in:{tablon:1},tools:['cuchillo'],out:{lanza:1},lvl:['carpinteria',1],t:3,xp:['carpinteria',8],snd:'saw'},
  {n:'Bate con clavos',in:{bate:1,clavos:5},tools:['martillo'],out:{bateclavos:1},lvl:['carpinteria',2],t:3,xp:['carpinteria',12],snd:'hammer'},
- {n:'Hoguera',in:{tronco:2},tools:['mechero'],place:'hoguera',t:3,xp:['cocina',4],snd:'chop',note:'Fuera de casa, delante de ti'},
+ {n:'Trenzar cuerda',in:{trapos:3},out:{cuerda:1},t:2.5,xp:['carpinteria',3],snd:'search'},
  {n:'Hervir agua',in:{aguasucia:1},tools:['olla'],heat:1,out:{agua:1},t:3,xp:['cocina',6],snd:'drink'},
  {n:'Guiso',in:{agua:1,'@comida':2},tools:['olla'],heat:1,out:{guiso:1},lvl:['cocina',1],t:4,xp:['cocina',15],snd:'search'}
 ];

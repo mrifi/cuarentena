@@ -6,7 +6,7 @@ import { defineConfig } from '@playwright/test';
 const BASE = process.env.BASE_URL;
 export default defineConfig({
   testDir: 'tests',
-  timeout: 180_000,
+  timeout: 240_000,
   expect: { timeout: 60_000 },
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',

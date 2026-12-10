@@ -16,3 +16,8 @@ export async function newGame(page, prof = 'pol') {
   await page.click('#pGo');
   await page.waitForFunction(() => window.__dbg && window.__dbg() && window.__dbg().running, null, { timeout: 60_000 });
 }
+
+// espera a que termine la acción con barra de progreso (talar, construir…)
+export async function waitAct(page, timeout = 30_000) {
+  await page.waitForFunction(() => !window.__dbg().act, null, { timeout });
+}
