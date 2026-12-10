@@ -27,7 +27,7 @@ Juego three.js (r160) de supervivencia zombi, móvil en horizontal y PC. El due�
 - Todo el texto del juego en español.
 - Móvil primero: probar a 844×390 con táctil; en PC ratón (izq. atacar, der. apuntar, rueda zoom, M mapa).
 - Objetivo de rendimiento: < 300k triángulos en juego, < 150 draw calls.
-- Publicación automática en Cloudflare Pages al hacer push a `main` (workflow `.github/workflows/ci.yml`, secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`).
+- Publicación automática en Cloudflare Pages al hacer push a `main` (workflow `.github/workflows/ci.yml`, secreto `CLOUDFLARE_API_TOKEN`).
 
 ## Hoja de ruta
 - [ ] Dividir game.js en módulos (ver arriba)

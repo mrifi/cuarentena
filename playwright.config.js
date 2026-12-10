@@ -2,6 +2,8 @@ import { defineConfig } from '@playwright/test';
 
 // Los tests arrancan el build de producción (vite preview) y lo abren en Chrome sin GPU (SwiftShader).
 // En local puedes usar tu Chrome con CHROME_PATH=/ruta/a/chrome.
+// Con BASE_URL=https://cuarentena.pages.dev se prueba la versión publicada (sin arrancar servidor).
+const BASE = process.env.BASE_URL;
 export default defineConfig({
   testDir: 'tests',
   timeout: 180_000,
@@ -9,7 +11,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: BASE || 'http://localhost:4173',
     viewport: { width: 844, height: 390 },
     hasTouch: true,
     launchOptions: {
@@ -17,7 +19,7 @@ export default defineConfig({
       args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
     },
   },
-  webServer: {
+  webServer: BASE ? undefined : {
     command: 'npm run build && npm run preview',
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,

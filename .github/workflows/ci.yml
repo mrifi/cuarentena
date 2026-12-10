@@ -62,7 +62,7 @@ jobs:
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          accountId: 1ec438a6758e131a21fedcd5e25d6e21
           command: pages deploy dist --project-name=cuarentena --branch=${{ github.head_ref || github.ref_name }} --commit-dirty=true
       - name: Enlace de la versión de prueba en el PR
         if: github.event_name == 'pull_request' && steps.chk.outputs.ok == 'true'

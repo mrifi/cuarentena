@@ -13,6 +13,7 @@ npm run build      # genera dist/
 npm run preview    # sirve dist/ en http://localhost:4173
 npm run lint       # comprueba variables sin definir y errores básicos
 npm test           # tests automáticos con Playwright (necesita `npx playwright install chromium` la primera vez)
+BASE_URL=https://cuarentena.pages.dev npm test   # los mismos tests contra la versión publicada
 ```
 
 Añade `?debug` a la URL para activar los ganchos de depuración en la consola (`__dbg()`, `__info()`, `__t.*`).
