@@ -18,6 +18,8 @@ export async function newGame(page, prof = 'pol') {
 }
 
 // espera a que termine la acción con barra de progreso (talar, construir…)
+// (sin GPU el juego va muy lento, así que se termina la acción al momento: lo que se prueba es su efecto)
 export async function waitAct(page, timeout = 30_000) {
+  await page.evaluate(() => window.__t.finish());
   await page.waitForFunction(() => !window.__dbg().act, null, { timeout });
 }

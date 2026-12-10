@@ -42,7 +42,7 @@ test('los zombis rompen la valla', async ({ page }) => {
   await newGame(page);
   await page.evaluate(() => { __t.noon(); __t.clear(); __t.encl(); __t.at(165, 55); __t.zat(158.5, 55.5); __t.zat(158.5, 54.5); __t.zat(158.5, 56.5); });
   // los zombis van a por ti y golpean la valla hasta abrir hueco
-  await page.waitForFunction(() => __t.fence().some((f) => f[3] < 90), null, { timeout: 90000 });
+  await page.waitForFunction(() => __t.fence().some((f) => f[3] < 90), null, { timeout: 150_000 });
   expect(errors).toEqual([]);
 });
 

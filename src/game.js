@@ -1357,6 +1357,7 @@ if(import.meta.env.DEV||new URLSearchParams(location.search).has('debug')){
   joy:(x,y)=>{joy.on=x!==0||y!==0;joy.x=x;joy.y=y},
   tp:()=>{for(let i=0;i<400;i++){const x=ri(10,MW-10),y=ri(10,MH-10);if(S.map[K(x,y)]===ROAD&&!blocked(x,y)){P.x=x+.5;P.y=y+.5;camT.set(P.x,0,P.y);computeVis();return[x,y]}}},
   tpT:t=>{for(const[k,f]of S.furn){if(f.t!==t||f.link!==undefined)continue;const x=k%MW,y=(k/MW)|0;for(const[dx,dy]of D4){if(!blocked(x+dx,y+dy)){P.x=x+dx+.5;P.y=y+dy+.5;camT.set(P.x,0,P.y);computeVis();return[x,y]}}}},
+  finish:()=>{const a=P.act;if(!a)return false;P.act=null;$('prog').classList.add('off');a.done();return true},
   encl:()=>{const R=S.ref,b=BUILDS[0],put=(x,y)=>{if(canPlace(b,x,y)===true){const k=K(x,y);S.fence.set(k,{hp:90,max:90,b:S.map[k]});S.map[k]=b.tile}};
    for(let x=R.x0;x<=R.x1;x++){put(x,R.y0);put(x,R.y1)}for(let y=R.y0;y<=R.y1;y++){put(R.x0,y);put(R.x1,y)}rebuildBuilds();encV=enclosedCheck();encT=99;return encV},
   open:(x,y)=>{const k=K(x,y);if(S.fence.has(k)){S.map[k]=GATEO;rebuildBuilds()}encV=enclosedCheck();return encV},
