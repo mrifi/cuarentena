@@ -46,9 +46,13 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 #mood:empty{display:none}
 #kc{margin-top:4px;font-size:11.5px;font-weight:600;color:#e9c9bf;opacity:.9}
 #floats{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.flt.multi{background:rgba(90,70,8,.8);border-color:rgba(242,201,76,.7);color:#ffe7a0}
 .flt{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:14px;letter-spacing:.3px;color:#ffe9e2;white-space:nowrap;background:rgba(70,10,6,.72);border:1px solid rgba(255,120,100,.45);padding:3px 10px;border-radius:12px;text-shadow:0 1px 2px #000;animation:flt 1.3s ease-out forwards}
 @keyframes flt{0%{opacity:0;transform:translate(-50%,-20%) scale(.6)}12%{opacity:1;transform:translate(-50%,-70%) scale(1.15)}25%{transform:translate(-50%,-85%) scale(1)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
-.mapc{align-items:center}.mapw{width:min(100%,64vh);aspect-ratio:1;margin:0 auto;display:flex;align-items:center;justify-content:center;overflow:hidden}#bigmap{width:70.7%;height:auto;aspect-ratio:1;image-rendering:pixelated;border:1px solid var(--line);transform:rotate(45deg)}
+.col.mapc{display:flex;flex-direction:column;gap:6px;overflow:hidden;height:100%}.mapw{position:relative;flex:1;min-height:0;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#060807}
+#bigmap{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.mzb{position:absolute;right:8px;top:8px;display:grid;gap:6px}.mzb button{width:40px;height:40px;border-radius:10px;background:rgba(13,16,15,.85);border:1px solid var(--line);font-size:20px;line-height:1}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mut)}.legend span{display:flex;align-items:center;gap:5px}.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
 .pc #joy{display:none}
 #mood b{font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:8px;color:#fff}
 #tr{position:absolute;right:calc(8px + var(--sr));top:calc(8px + var(--st));display:grid;grid-template-columns:auto auto;gap:6px;align-items:start;justify-items:end}
@@ -88,6 +92,16 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 #bBuild{left:calc(188px + var(--sl));bottom:calc(164px + var(--sb))}
 #ctxs{position:absolute;left:calc(14px + var(--sl));bottom:calc(224px + var(--sb));display:flex;gap:6px;flex-wrap:wrap;max-width:300px}
 .drv #bPush,.drv #bSneak,.drv #bRun,.drv #bBuild,.drv #ctxs{display:none}
+/* conducir en el móvil: joystick a la izquierda para girar, pedales a la derecha */
+#drvc{display:none}
+.drv:not(.pc) #drvc{display:block}
+.drv:not(.pc) #bAtk,.drv:not(.pc) #bAct,.drv:not(.pc) #bBag{display:none}
+#pGas{right:calc(16px + var(--sr));bottom:calc(18px + var(--sb));width:96px;height:96px;background:rgba(80,150,60,.35);border-color:rgba(143,179,107,.9)}
+#pBrk{right:calc(122px + var(--sr));bottom:calc(18px + var(--sb));width:74px;height:74px;background:rgba(212,71,47,.3);border-color:rgba(212,71,47,.85)}
+#pOut{right:calc(26px + var(--sr));bottom:calc(128px + var(--sb))}
+#pHorn{right:calc(88px + var(--sr));bottom:calc(112px + var(--sb))}
+#pGas.on,#pBrk.on{filter:brightness(1.6)}
+.drv:not(.pc) #carHud{left:auto;right:calc(206px + var(--sr));transform:none}
 #bBuild span{font-size:9px;letter-spacing:-.2px}
 .bld #bBuild{background:rgba(212,164,65,.45);border-color:#d9a441}
 #carHud{position:absolute;left:50%;bottom:calc(86px + var(--sb));transform:translateX(-50%);display:none;grid-template-columns:auto 110px;gap:3px 9px;align-items:center;background:var(--glass);border:1px solid var(--line);border-radius:11px;padding:6px 11px;font-size:11.5px;color:var(--mut)}
@@ -143,9 +157,11 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   <div id="qmark" style="display:none"><i id="qmA"></i><b id="qmD"></b></div>
   <button id="qp" class="off"><small><span>Misión</span><span id="qpP"></span></small><b id="qpT"></b><span id="qpD"></span><div class="bar"><i id="qpB"></i></div></button>
   <div id="qdone" class="off"></div>
+  <div id="drvc"><button id="pGas" class="btn" aria-label="Acelerar"><svg viewBox="0 0 24 24"><path d="M12 19V5 M6 11l6-6 6 6"/></svg><span>Acelerar</span></button><button id="pBrk" class="btn" aria-label="Frenar"><svg viewBox="0 0 24 24"><path d="M12 5v14 M6 13l6 6 6-6"/></svg><span>Freno/Atrás</span></button>
+   <button id="pOut" class="btn sm" aria-label="Bajar"><svg viewBox="0 0 24 24"><path d="M14 4h5v16h-5 M10 8l-4 4 4 4 M6 12h10"/></svg><span>Bajar</span></button><button id="pHorn" class="btn sm" aria-label="Claxon"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z M16 9c1.5 1.5 1.5 4.5 0 6"/></svg><span>Claxon</span></button></div>
   <div id="carHud"><b id="chS">0 km/h</b><span>Gasolina</span><div class="bar"><i id="chF" style="background:#e0a030"></i></div><span>Estado</span><div class="bar"><i id="chH" style="background:#9fd36b"></i></div></div>
   <div id="bplace"><div><b id="bpN"></b><small id="bpM"></small></div><button id="bpGo" class="sb pri">Colocar</button><button id="bpX" class="sb">Cancelar</button></div>
-  <button id="bPush" class="btn sm" aria-label="Empujar"><svg viewBox="0 0 24 24"><path d="M4 12h9 M10 8l4 4-4 4 M17 5v14 M20 7v10"/></svg><span>Empujar</span></button>
+  <button id="bPush" class="btn sm" aria-label="Empujar"><svg viewBox="0 0 24 24"><path d="M4 12h9 M10 8l4 4-4 4 M17 5v14 M20 7v10"/></svg><span id="pushL">Empujar</span></button>
   <button id="bBuild" class="btn sm" aria-label="Construir"><svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6z M11 7L3 15l3 3 8-8 M5 21l2-2"/></svg><span>Construir</span></button>
   <button id="bSneak" class="btn sm" aria-label="Sigilo"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M8 21l2-5-3-2 3-5 4 3 3 1 M14 16l3 5"/></svg><span>Sigilo</span></button>
   <button id="bRun" class="btn sm" aria-label="Correr"><svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6-2-3 4-5 3 4h3 M6 11l3-3"/></svg><span>Correr</span></button>
@@ -240,6 +256,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
   <div id="pg" class="pg"></div>
   <div class="opts">
     <label><input type="checkbox" id="oGuide" checked> Guía con misiones paso a paso</label>
+    <label><input type="checkbox" id="oMap" checked> Mapa descubierto desde el principio</label>
     <label><input type="checkbox" id="oKit" checked> Kit inicial: mochila y arma básica</label>
     <label>Zombis <select id="oDen"><option value="0">Pocos</option><option value="1" selected>Normal</option><option value="2">Muchos</option></select></label>
     <label>Botín <select id="oLoot"><option value="0">Escaso</option><option value="1" selected>Normal</option><option value="2">Abundante</option></select></label>

@@ -36,6 +36,7 @@ const ITEMS={
  linterna:{n:'Linterna',k:'p',w:.4,ic:18,desc:'Se enciende sola de noche'},
  mochila:{n:'Mochila',k:'p',w:.5,ic:19,desc:'+12 de capacidad'},
  gasolina:{n:'Bidón de gasolina',k:'m',w:4,em:'⛽',desc:'Junto a un coche: medio depósito'},
+ bidonv:{n:'Bidón vacío',k:'m',w:.8,em:'⛽',dim:1,desc:'Llénalo en el surtidor de una gasolinera'},
  cuerda:{n:'Cuerda',k:'m',w:.3,em:'🪢',desc:'Para reparar el pozo'}
 };
 const FIST={n:'Puños',cat:'fist',dmg:5,rng:.9,cd:.5,kd:.4,ns:2};
@@ -44,10 +45,10 @@ const LOOT={
  cocina:[0,3,{lata:4,patatas:2,cuchillo:1.3,sarten:1,choco:2,cafe:1.4,agua:1,olla:1,mechero:.8,vacia:.7}],
  armario:[0,2,{mochila:.7,bate:.7,camiseta:2.5,venda:1,linterna:.8,palanca:.25}],
  mesita:[0,2,{pastillas:2,venda:2,choco:1,linterna:.7,cafe:.5,mechero:.6}],
- estanteria:[0,2,{martillo:1,tablon:1.4,clavos:1.6,sierra:.6,linterna:.7,hacha:.25,botiquin:.4,camiseta:.8,gasolina:.15,cuerda:.25}],
+ estanteria:[0,2,{martillo:1,tablon:1.4,clavos:1.6,sierra:.6,linterna:.7,hacha:.25,botiquin:.4,camiseta:.8,gasolina:.15,cuerda:.25,bidonv:.2}],
  tienda:[1,3,{lata:3,agua:3,refresco:2,patatas:3,choco:2,cafe:1.5,pastillas:.6,venda:.8,pan:1,mechero:.5}],
  caja:[0,2,{choco:2,pastillas:1,linterna:.5,mechero:.8}],
- almacen:[1,3,{tablon:3,martillo:1.4,clavos:2.5,palanca:1.1,sierra:1,hacha:.6,linterna:.6,botiquin:.3,mochila:.4,gasolina:.9,cuerda:.4}],
+ almacen:[1,3,{tablon:3,martillo:1.4,clavos:2.5,palanca:1.1,sierra:1,hacha:.6,linterna:.6,botiquin:.3,mochila:.4,gasolina:.9,cuerda:.4,bidonv:.5}],
  coche:[0,2,{agua:1.2,choco:1,linterna:.8,palanca:.6,botiquin:.4,refresco:1,mechero:.6,gasolina:.35}],
  zombi:[1,1,{choco:1,pastillas:1,venda:1,agua:.8,patatas:1,cuchillo:.4,linterna:.3,camiseta:1,mechero:.5}],
  comoda:[0,2,{camiseta:2.2,venda:1,pastillas:.8,linterna:.5,mechero:.4,trapos:.6}],
@@ -61,11 +62,11 @@ const LOOT={
 const FN={nevera:'Nevera',cocina:'Encimera',armario:'Armario',mesita:'Mesita',estanteria:'Estantería',tienda:'Estante',caja:'Caja registradora',almacen:'Cajas',cama:'Cama',sofa:'Sofá',coche:'Coche',hoguera:'Hoguera',
  comoda:'Cómoda',escritorio:'Escritorio',mesa:'Mesa',sillon:'Sillón',tv:'Mueble de la tele',lampara:'Lámpara',lavadora:'Lavadora',inodoro:'Inodoro',banera:'Bañera',lavabo:'Lavabo',frigo:'Nevera de bebidas',
  basura:'Contenedor',cubo:'Cubo de basura',bidon:'Bidón',buzon:'Buzón',farola:'Farola',banco:'Banco',
- estufa:'Estufa de leña',pozo:'Pozo',cajon:'Caja de almacén',barril:'Barril de lluvia',catre:'Catre'};
+ estufa:'Estufa de leña',pozo:'Pozo',cajon:'Caja de almacén',barril:'Barril de lluvia',catre:'Catre',surtidor:'Surtidor de gasolina'};
 // muebles que no se registran (solo decorado o se desmontan)
-const NOLOOT=new Set(['cama','sofa','mesa','sillon','tv','lampara','inodoro','banera','buzon','farola','banco','estufa','pozo','barril','catre']);
+const NOLOOT=new Set(['cama','sofa','mesa','sillon','tv','lampara','inodoro','banera','buzon','farola','banco','estufa','pozo','barril','catre','surtidor']);
 // lo que no se puede desmontar en tablones (metal, loza, coches, fuego)
-const NODIS=new Set(['coche','hoguera','inodoro','banera','farola','buzon','basura','cubo','bidon','frigo','lavadora','nevera','estufa','pozo']);
+const NODIS=new Set(['coche','hoguera','inodoro','banera','farola','buzon','basura','cubo','bidon','frigo','lavadora','nevera','estufa','pozo','surtidor']);
 LOOT.cubo=[0,1,{trapos:1,vacia:1,patatas:.4,camiseta:.4}];
 const FOODG=['lata','patatas','manzana','pan'];
 const RECIPES=[

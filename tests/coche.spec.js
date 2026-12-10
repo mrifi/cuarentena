@@ -23,25 +23,26 @@ test('subir a un coche, conducir y bajar', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('con el joystick el coche gira hacia donde apuntas', async ({ page }) => {
+test('en el móvil: pedal de gas y joystick para girar', async ({ page }) => {
   const errors = await openGame(page);
   await newGame(page);
   await page.evaluate(() => { __t.noon(); __t.clear(); });
   const c = await page.evaluate(() => __t.car());
   await page.evaluate((c) => __t.at(Math.floor(c.cx), Math.floor(c.cy + 2.4)), c);
   await page.evaluate((i) => __t.carIn(i), c.i);
-  // dirección del joystick en el mapa: (jx+jy, jy-jx)/√2
-  const fwd = (s) => { const sg = [-1, 1, 1][s.mdl]; return [Math.cos(s.ry) * sg, -Math.sin(s.ry) * sg]; };
+  await expect(page.locator('#pGas')).toBeVisible();
+  await expect(page.locator('#bAtk')).toBeHidden();
   const s0 = await page.evaluate(() => __t.carSt());
-  const f0 = fwd(s0);
-  // apunta a 60º a un lado del morro, en pantalla
-  const want = [f0[0] * .5 - f0[1] * .866, f0[1] * .5 + f0[0] * .866];
-  const jx = (want[0] - want[1]) * .7071, jy = (want[0] + want[1]) * .7071;
-  await page.evaluate(([x, y]) => __t.joy(x, y), [jx, jy]);
-  await page.waitForTimeout(4000);
-  await page.evaluate(() => __t.joy(0, 0));
-  const f1 = fwd(await page.evaluate(() => __t.carSt()));
-  const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
-  expect(dot(f1, want)).toBeGreaterThan(dot(f0, want));
+  // gas: arranca recto; luego joystick a la derecha: gira a la derecha del conductor (el ángulo del modelo baja)
+  await page.evaluate(() => { __t.ped(1, 0); __t.joy(.45, 0); });
+  await page.waitForFunction((r0) => Math.abs(__t.carSt().ry - r0) > .12, s0.ry, { timeout: 60_000 }).catch(async (e) => { console.log('coche', JSON.stringify(await page.evaluate(() => { const s = __t.carSt(); return { spd: s.spd, ry: s.ry, cx: s.cx, cy: s.cy, fuel: s.fuel }; }))); throw e; });
+  await page.evaluate(() => { __t.ped(0, 0); __t.joy(0, 0); });
+  const s1 = await page.evaluate(() => __t.carSt());
+  expect(s1.ry).toBeLessThan(s0.ry);
+  expect(Math.hypot(s1.cx - s0.cx, s1.cy - s0.cy)).toBeGreaterThan(.3);
+  // freno/atrás
+  await page.evaluate(() => __t.ped(0, 1));
+  await page.waitForFunction(() => __t.carSt().spd < -.3, null, { timeout: 60_000 });
+  await page.evaluate(() => __t.ped(0, 0));
   expect(errors).toEqual([]);
 });
