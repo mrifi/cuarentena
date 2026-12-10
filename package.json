@@ -1,0 +1,23 @@
+{
+  "name": "cuarentena",
+  "private": true,
+  "version": "0.4.0",
+  "type": "module",
+  "description": "Juego de supervivencia zombi en 3D para móvil y PC, inspirado en Project Zomboid",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "lint": "eslint src",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.0",
+    "vite": "^6.4.6"
+  }
+}
