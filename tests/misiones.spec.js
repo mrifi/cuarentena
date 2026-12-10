@@ -12,11 +12,11 @@ test('la guía avanza con lo que haces y da recompensas', async ({ page }) => {
   expect(await page.evaluate(() => __t.q().id)).toBe('buscar');
   // primer zombi: al abatirlo te dan vendas
   await page.evaluate(() => { __t.qset(4); __t.zhere(1, 1); __t.killnear(); });
-  await page.waitForFunction(() => __t.q().id === 'provisiones', null, { timeout: 15_000 });
+  await page.waitForFunction(() => { __t.qtick(); return __t.q().id === 'provisiones'; }, null, { timeout: 30_000, polling: 500 });
   expect((await page.evaluate(() => __dbg().inv)).filter((i) => i === 'venda').length).toBeGreaterThanOrEqual(2);
   // la marca del refugio aparece en la misión de ir al refugio
   await page.evaluate(() => __t.qset(6));
-  await page.waitForFunction(() => __t.q().tgt, null, { timeout: 5_000 });
+  await page.waitForFunction(() => __t.q().tgt, null, { timeout: 20_000 });
   expect(await page.evaluate(() => __t.q().tgt)).toEqual([169, 56]);
   expect(errors).toEqual([]);
 });

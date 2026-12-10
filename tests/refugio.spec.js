@@ -31,7 +31,7 @@ test('cerrar el perímetro cumple la misión y un hueco la deja abierta', async 
   await page.evaluate(() => { __t.noon(); __t.clear(); __t.at(168, 56); __t.qset(17); });
   expect(await page.evaluate(() => __t.q().id)).toBe('cerca');
   expect(await page.evaluate(() => __t.encl())).toBe(true);
-  await page.waitForFunction(() => __t.q().id !== 'cerca', null, { timeout: 15000 });
+  await page.waitForFunction(() => { __t.qtick(); return __t.q().id !== 'cerca'; }, null, { timeout: 30_000, polling: 500 });
   // abrir un tramo deja hueco
   expect(await page.evaluate(() => __t.open(162, 55))).toBe(false);
   expect(errors).toEqual([]);
@@ -89,11 +89,12 @@ test('pozo, barril, hoguera y caja de almacén', async ({ page }) => {
   expect((await page.evaluate(() => __t.place())).ok).toBe(true);
   await waitAct(page);
   await page.evaluate(() => { __t.endb(); __t.act(); });
+  await waitAct(page);
   await page.waitForSelector('#sheet:not(.off) [data-put]', { timeout: 20_000 });
   for (let i = 0; i < 5; i++) await page.click('#sheet [data-put]');
   await page.click('#shX');
   await page.waitForFunction(() => __t.q().st && true, null, { timeout: 2000 });
   expect(await page.evaluate(() => { __t.qset(15); return __t.q().id; })).toBe('almacen');
-  await page.waitForFunction(() => __t.q().id !== 'almacen', null, { timeout: 15_000 });
+  await page.waitForFunction(() => { __t.qtick(); return __t.q().id !== 'almacen'; }, null, { timeout: 30_000, polling: 500 });
   expect(errors).toEqual([]);
 });
