@@ -14,6 +14,8 @@ let selProf='des',atkHeld=false,sheet=null,zoom=9,zoomV=9,qTgt=null;
 const keys={};
 const SET={mus:.6,sfx:.9,q:1};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('cuar3d_set')||'{}'))}catch(e){}
+// ?lowgfx: sin sombras y a resolución 1 (lo usan los tests, que dibujan sin tarjeta gráfica)
+if(new URLSearchParams(location.search).has('lowgfx'))SET.q=0;
 try{const z=+localStorage.getItem('cuar3d_zoom');if(z)zoom=z}catch(e){}
 const SK='cuar3d_save_v1',BK='cuar3d_best',SAVEV=3;
 

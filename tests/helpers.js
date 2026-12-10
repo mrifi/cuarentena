@@ -5,7 +5,7 @@ export async function openGame(page) {
   // sin red externa en los tests: la fuente de Google se sustituye por nada
   await page.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ body: '', contentType: 'text/css' }));
   await page.route('https://fonts.gstatic.com/**', (r) => r.fulfill({ body: '' }));
-  await page.goto('/?debug');
+  await page.goto('/?debug&lowgfx');
   await page.waitForFunction(() => { const l = document.getElementById('load'); return !l || l.classList.contains('off'); }, null, { timeout: 120_000 });
   return errors;
 }
