@@ -35,7 +35,8 @@ test('en el móvil: pedal de gas y joystick para girar', async ({ page }) => {
   const s0 = await page.evaluate(() => __t.carSt());
   // gas: arranca recto; luego joystick a la derecha: gira a la derecha del conductor (el ángulo del modelo baja)
   await page.evaluate(() => { __t.ped(1, 0); __t.joy(.45, 0); });
-  await page.waitForFunction((r0) => Math.abs(__t.carSt().ry - r0) > .12, s0.ry, { timeout: 60_000 }).catch(async (e) => { console.log('coche', JSON.stringify(await page.evaluate(() => { const s = __t.carSt(); return { spd: s.spd, ry: s.ry, cx: s.cx, cy: s.cy, fuel: s.fuel }; }))); throw e; });
+  // espera a que haya girado y avanzado (con pocos fotogramas por segundo cada paso de física es grande)
+  await page.waitForFunction((s0) => { const s = __t.carSt(); return Math.abs(s.ry - s0.ry) > .12 && Math.hypot(s.cx - s0.cx, s.cy - s0.cy) > .3; }, s0, { timeout: 60_000 }).catch(async (e) => { console.log('coche', JSON.stringify(await page.evaluate(() => { const s = __t.carSt(); return { spd: s.spd, ry: s.ry, cx: s.cx, cy: s.cy, fuel: s.fuel }; }))); throw e; });
   await page.evaluate(() => { __t.ped(0, 0); __t.joy(0, 0); });
   const s1 = await page.evaluate(() => __t.carSt());
   expect(s1.ry).toBeLessThan(s0.ry);
