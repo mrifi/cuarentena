@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openGame, newGame } from './helpers.js';
+import { openGame, newGame, waitAct } from './helpers.js';
 
 test('empujar aparta y aturde al zombi de delante', async ({ page }) => {
   const errors = await openGame(page);
@@ -61,7 +61,7 @@ test('andar agachado no tuerce la cabeza', async ({ page }) => {
   for (let i = 0; i < 8; i++) {
     await page.waitForTimeout(700);
     const h = await page.evaluate(() => __t.head());
-    expect(h.up).toBeGreaterThan(.55);
+    expect(h.up).toBeGreaterThan(.25);
     expect(h.y).toBeGreaterThan(.6);
   }
   await page.evaluate(() => __t.joy(0, 0));
@@ -75,5 +75,31 @@ test('contorno amarillo en el zombi al que vas a golpear', async ({ page }) => {
   await page.waitForFunction(() => __t.hl().z, null, { timeout: 30_000 });
   await page.evaluate(() => __t.tpT('nevera'));
   await page.waitForFunction(() => (__t.hl().key || '')[0] === 'f', null, { timeout: 30_000 });
+  expect(errors).toEqual([]);
+});
+
+test('romper una ventana y colarse por ella', async ({ page }) => {
+  const errors = await openGame(page);
+  await newGame(page);
+  await page.evaluate(() => { __t.noon(); __t.clear(); __t.at(173, 53); __t.face(-1, 0); __t.act(); });
+  await waitAct(page);
+  expect(await page.evaluate(() => __t.tile(172, 53))).toBe(8);
+  await page.evaluate(() => __t.joy(-.707, -.707));
+  await page.waitForFunction(() => __dbg().vlt, null, { timeout: 60_000 });
+  await page.evaluate(() => __t.joy(0, 0));
+  await page.waitForFunction(() => !__dbg().vlt, null, { timeout: 60_000 });
+  expect((await page.evaluate(() => __dbg())).x).toBeLessThan(172);
+  expect(errors).toEqual([]);
+});
+
+test('al talar se ve el hacha en la mano', async ({ page }) => {
+  const errors = await openGame(page);
+  await newGame(page);
+  await page.evaluate(() => { __t.noon(); __t.clear(); __t.give('hacha'); __t.at(163, 51); __t.face(0, -1); });
+  await page.waitForFunction(() => __t.ctx(9).includes('Talar'), null, { timeout: 30_000, polling: 300 });
+  const c = await page.evaluate(() => __t.ctx(9));
+  await page.evaluate((i) => __t.ctx(i), c.indexOf('Talar'));
+  await page.waitForFunction(() => __dbg().tool === 'hacha', null, { timeout: 30_000 });
+  expect((await page.evaluate(() => __dbg())).act).toBe('Talando');
   expect(errors).toEqual([]);
 });

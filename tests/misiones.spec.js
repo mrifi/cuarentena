@@ -7,7 +7,12 @@ test('la guía avanza con lo que haces y da recompensas', async ({ page }) => {
   await expect(page.locator('#qp')).toBeVisible();
   expect(await page.evaluate(() => __t.q().id)).toBe('mover');
   await page.evaluate(() => { __t.noon(); __t.clear(); __t.tp(); __t.joy(1, 0); });
-  await page.waitForFunction(() => __t.q().id !== 'mover', null, { timeout: 150_000 });
+  // si se atasca contra algo, cambia de dirección
+  for (const [jx, jy] of [[0, 1], [-1, 0], [0, -1], [1, 0], [0, 1]]) {
+    if (await page.waitForFunction(() => __t.q().id !== 'mover', null, { timeout: 25_000 }).then(() => true, () => false)) break;
+    await page.evaluate(([x, y]) => __t.joy(x, y), [jx, jy]);
+  }
+  await page.waitForFunction(() => __t.q().id !== 'mover', null, { timeout: 30_000 });
   await page.evaluate(() => __t.joy(0, 0));
   expect(await page.evaluate(() => __t.q().id)).toBe('buscar');
   // primer zombi: al abatirlo te dan vendas

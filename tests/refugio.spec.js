@@ -98,3 +98,49 @@ test('pozo, barril, hoguera y caja de almacén', async ({ page }) => {
   await page.waitForFunction(() => { __t.qtick(); return __t.q().id !== 'almacen'; }, null, { timeout: 30_000, polling: 500 });
   expect(errors).toEqual([]);
 });
+
+test('la cabaña tiene planta de arriba: subes por la escalera y un zombi te sigue', async ({ page }) => {
+  const errors = await openGame(page);
+  await newGame(page);
+  expect(await page.evaluate(() => __t.up())).toMatchObject({ up: true, stair: true, bed: true });
+  // empujar el joystick hacia el norte al pie de la escalera
+  await page.evaluate(() => { __t.noon(); __t.clear(); __t.at(171, 53); __t.joy(.707, -.707); });
+  await page.waitForFunction(() => __dbg().clm, null, { timeout: 60_000 });
+  await page.evaluate(() => __t.joy(0, 0));
+  await page.waitForFunction(() => __dbg().lv === 1 && !__dbg().clm, null, { timeout: 90_000 });
+  expect((await page.evaluate(() => __dbg())).h).toBeCloseTo(2.5, 1);
+  // la cama de arriba está al alcance
+  await page.evaluate(() => { __t.at(168, 51); __t.face(-.707, -.707); });
+  await page.waitForFunction(() => document.getElementById('bAct').textContent.includes('Dormir'), null, { timeout: 30_000 });
+  // un zombi en la planta baja va a la escalera y sube
+  await page.evaluate(() => { __t.at(169, 51); __t.zat(169.5, 52.5); });
+  await page.waitForFunction(() => { const z = __t.zstat()[0]; return z && z.lv === 1; }, null, { timeout: 150_000, polling: 500 });
+  // bajar: hacia el sur desde el rellano
+  await page.evaluate(() => { __t.clear(); __t.at(171, 50); __t.joy(-.707, .707); });
+  await page.waitForFunction(() => __dbg().lv === 0 && !__dbg().clm, null, { timeout: 90_000 });
+  await page.evaluate(() => __t.joy(0, 0));
+  expect(errors).toEqual([]);
+});
+
+test('una partida de antes se actualiza con la escalera y el dormitorio', async ({ page }) => {
+  const errors = await openGame(page);
+  await newGame(page);
+  await page.evaluate(() => __t.save());
+  // se deja la partida guardada como estaba antes: sin planta de arriba, con la ventana este y el suelo de madera
+  await page.evaluate(() => {
+    const k = 'cuar3d_save_v1', s = JSON.parse(localStorage.getItem(k)), MW = 192, NK = MW * 128;
+    delete s.ref.up; delete s.ref.stair;
+    s.furn = s.furn.filter(([key]) => key < NK);
+    const set = (x, y, t) => { const i = y * MW + x; s.ms = s.ms.slice(0, i) + String.fromCharCode(65 + t) + s.ms.slice(i + 1); };
+    for (let y = 50; y < 53; y++) set(171, y, 3);
+    set(172, 51, 7); set(172, 53, 4);
+    s.doors = s.doors.filter(([key]) => key !== 53 * MW + 172); s.doors.push([51 * MW + 172, { hp: 15, max: 15, bar: 0, win: 1 }]);
+    localStorage.setItem(k, JSON.stringify(s));
+  });
+  await page.reload();
+  await page.waitForFunction(() => { const l = document.getElementById('load'); return !l || l.classList.contains('off'); }, null, { timeout: 120_000 });
+  await page.click('#mCont');
+  await page.waitForFunction(() => window.__dbg && window.__dbg() && window.__dbg().running, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => __t.up())).toEqual({ up: true, stair: true, bed: true, win: 7, old: 4 });
+  expect(errors).toEqual([]);
+});

@@ -27,7 +27,7 @@ test('en el móvil: pedal de gas y joystick para girar', async ({ page }) => {
   const errors = await openGame(page);
   await newGame(page);
   await page.evaluate(() => { __t.noon(); __t.clear(); });
-  const c = await page.evaluate(() => __t.car());
+  const c = await page.evaluate(() => __t.car(true));
   await page.evaluate((c) => __t.at(Math.floor(c.cx), Math.floor(c.cy + 2.4)), c);
   await page.evaluate((i) => __t.carIn(i), c.i);
   await expect(page.locator('#pGas')).toBeVisible();

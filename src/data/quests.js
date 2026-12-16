@@ -42,8 +42,8 @@ export const QUESTS=[
   goal:c=>n(c.st.built.barril||0,1),rw:{xp:[['carpinteria',10]]}},
  {id:'cerca',t:'Cierra el perímetro',d:'Rodea la cabaña con vallas, empalizada y portones cerrados para que no haya ningún hueco. La cuerda amarilla es una guía: puedes apoyarte en las paredes de la cabaña y del cobertizo. Con Carpintería 2 desbloqueas la empalizada, que aguanta el triple.',
   goal:c=>c.enclosed()?[1,1]:[0,1],tgt:c=>c.ref.edge,rw:{it:[['clavos',20],['botiquin',1]],xp:[['carpinteria',30]]}},
- {id:'dormir',t:'Duerme en casa',d:'Duerme en la cama de la cabaña o en un catre que construyas dentro de la parcela. Para dormir necesitas sueño (energía baja) y no tener zombis cerca.',
-  goal:c=>b(c.st.sleptRef),tgt:c=>c.ref.cabin},
+ {id:'dormir',t:'Duerme en casa',d:'La cama está arriba: en la cabaña, camina hacia la escalera del fondo para subir (o pulsa «Subir»). También vale un catre que construyas dentro de la parcela. Para dormir necesitas sueño (energía baja) y no tener zombis cerca. Ojo: los zombis también suben escaleras.',
+  goal:c=>b(c.st.sleptRef),tgt:c=>c.ref.stair||c.ref.cabin},
  {id:'aguanta',t:'Aguanta',d:'Pasa 3 noches dentro de tu refugio. Sal de día a buscar comida, clavos y gasolina, y vuelve antes de que oscurezca.',
   goal:c=>n(c.st.nightsRef,3),rw:{it:[['botiquin',1]],xp:[['forma',30]]}}
 ];
@@ -54,6 +54,7 @@ export const CHALLENGES=[
  {id:'repostar',t:'Llena un depósito con un bidón',goal:c=>n(c.st.refuel,1)},
  {id:'atrancar',t:'Atranca una puerta o ventana',goal:c=>n(c.st.barred,1)},
  {id:'empujon',t:'Tira al suelo a un zombi de un empujón',goal:c=>n(c.st.shoveKd,1)},
+ {id:'ventana',t:'Cuélate por una ventana rota',goal:c=>n(c.st.vault||0,1)},
  {id:'guiso',t:'Cocina un guiso',goal:c=>n(c.st.crafted['Guiso']||0,1)},
  {id:'sigilo',t:'Sube Sigilo a nivel 2',goal:c=>n(c.P.sk.sigilo.l,2)},
  {id:'cazador',t:'Abate 25 zombis',goal:c=>n(c.P.kills,25)},

@@ -1,4 +1,4 @@
-// Optimiza los GLB del juego: simplifica, quita tangentes, texturas webp pequeñas y comprime con meshopt.
+// Optimiza los GLB de muebles, armas y coches: simplifica, quita tangentes, texturas webp pequeñas y comprime con meshopt.
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { simplify, weld, dedup, prune, textureCompress, meshopt, resample } from '@gltf-transform/functions';
@@ -17,8 +17,8 @@ const plan = {};
 for (const f of fs.readdirSync(RAW)) {
   const n = f.replace('.glb', '');
   if (n.startsWith('anim_')) continue;
-  if (['superviviente', 'zcivil', 'zmujer'].includes(n)) plan[n] = [6000, 512];
-  else if (n.startsWith('w_')) plan[n] = [700, 256];
+  if (['superviviente', 'zcivil', 'zmujer'].includes(n) || n.startsWith('t_')) continue;
+  if (n.startsWith('w_')) plan[n] = [700, 256];
   else if (n.startsWith('p_sedan') || n.startsWith('p_pickup') || n.startsWith('p_furgoneta')) plan[n] = [3500, 512];
   else plan[n] = [2500, 512];
 }
@@ -41,37 +41,4 @@ for (const [n, [tris, tex]] of Object.entries(plan)) {
   await io.write(OUT + n + '.glb', doc);
   console.log(n.padEnd(16), 'tris', Math.round(cur), '->', Math.round(after), 'bytes', fs.statSync(OUT + n + '.glb').size);
 }
-
-// clips de animación sueltos (sin malla): ataque, reposo, muerte + los de cada personaje
-const clipSrc = { swing: 'anim_swing', idle: 'anim_idle', death: 'anim_death', walk: 'superviviente', zwalk: 'zcivil', zattack: 'zmujer' };
-if (!only || only.includes('anims')) {
-  const base = await io.read(RAW + 'anim_idle.glb');
-  // documento base: solo nodos y animaciones
-  const root = base.getRoot();
-  for (const a of root.listAnimations()) a.dispose();
-  for (const [key, src] of Object.entries(clipSrc)) {
-    const d = await io.read(RAW + src + '.glb');
-    const an = d.getRoot().listAnimations()[0];
-    const byName = new Map(root.listNodes().map(n => [n.getName(), n]));
-    const A = base.createAnimation(key);
-    for (const ch of an.listChannels()) {
-      const tn = ch.getTargetNode(), path = ch.getTargetPath();
-      if (path === 'scale') continue;                         // la escala no hace falta
-      if (path === 'translation' && tn.getName() !== 'Hips') continue; // solo la cadera se desplaza
-      const dst = byName.get(tn.getName()); if (!dst) continue;
-      const s = ch.getSampler();
-      const inp = base.createAccessor().setType('SCALAR').setArray(s.getInput().getArray().slice());
-      const out = base.createAccessor().setType(s.getOutput().getType()).setArray(s.getOutput().getArray().slice());
-      const S = base.createAnimationSampler().setInput(inp).setOutput(out).setInterpolation(s.getInterpolation());
-      A.addSampler(S).addChannel(base.createAnimationChannel().setTargetNode(dst).setTargetPath(path).setSampler(S));
-    }
-  }
-  for (const m of root.listMeshes()) m.dispose();
-  for (const s of root.listSkins()) s.dispose();
-  for (const m of root.listMaterials()) m.dispose();
-  for (const t of root.listTextures()) t.dispose();
-  for (const n of root.listNodes()) n.setMesh(null).setSkin(null);
-  await base.transform(resample(), prune({ keepLeaves: true }), meshopt({ encoder: MeshoptEncoder, level: 'medium' }));
-  await io.write(OUT + 'anims.glb', base);
-  console.log('anims', fs.statSync(OUT + 'anims.glb').size, root.listAnimations().map(a => a.getName() + ':' + a.listChannels().length));
-}
+// personajes y sus animaciones: tools/build-chars.mjs · árboles: tools/build-trees.mjs
