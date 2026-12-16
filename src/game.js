@@ -6,6 +6,7 @@ import {$,MW,MH,WH,FH,CITYW,DIRT,FENCE,GATE,GATEO,PALI,STAIR,G,ROAD,SIDE,WOOD,WA
 import {ITEMS,FIST,LOOT,FN,NOLOOT,NODIS,FOODG,RECIPES,SKILLS,SKN,PROFS} from './data/items.js';
 import {BUILDS} from './data/builds.js';
 import {QUESTS,CHALLENGES} from './data/quests.js';
+import {packSave,unpackSave} from './core/saveio.js';
 
 /* ================= estado ================= */
 let S=null,P=null,Z=[];
@@ -1543,13 +1544,40 @@ let rotOk=false;function checkRot(){$('rot').classList.toggle('off',rotOk||inner
 $('rotOk').addEventListener('click',()=>{rotOk=true;checkRot()});
 
 /* ================= guardado ================= */
-function save(){if(dead||!running||!P)return;try{
+function save(){if(dead||!running||!P)return;try{localStorage.setItem(SK,JSON.stringify(serial()))}catch(e){}}
+// la partida actual como objeto guardable
+function serial(){
  let ms='',wm='';for(let i=0;i<S.map.length;i++){ms+=String.fromCharCode(65+S.map[i]);wm+=S.wmat[i]}
  const s={v:SAVEV,mw:MW,mh:MH,ms,wm,ex:Array.from(S.explored).join(''),furn:[...S.furn],doors:[...S.doors],piles:[...S.piles],houses:S.houses.map(h=>({x0:h.x0,y0:h.y0,x1:h.x1,y1:h.y1,store:h.store})),
   cars:S.cars.map(c=>({...c,spd:0})),corpses:S.corpses.slice(-40).map(c=>({x:c.x,y:c.y,a:c.a,t:c.t,lv:c.lv||0,fl:c.fl||0})),decals:S.decals.slice(-120),fires:S.fires,gmin:S.gmin,lastDay:S.lastDay,powerOff:S.powerOff,waterOff:S.waterOff,den:S.den,lm:S.lm,ev:S.ev,
   fence:[...S.fence],ref:S.ref,gas:S.gas,wx:S.wx,guide:S.guide,q:S.q,
   z:Z.map(z=>[+z.x.toFixed(2),+z.y.toFixed(2),Math.round(z.hp),+z.spd.toFixed(2),z.t,z.lv|0]),p:{...P,act:null,clm:null,vlt:null,wi:P.inv.indexOf(P.wep),wep:null}};
- localStorage.setItem(SK,JSON.stringify(s))}catch(e){}}
+ return s}
+/* partidas de la versión antigua (v2: mapa 128×128, solo ciudad): se genera un mundo nuevo y se le pone encima tu ciudad
+ con todo lo que tenías (casas, muebles, montones, coches, zombis, jugador). El campo y el refugio salen nuevos. */
+function fromV2(s){const OW=s.mw||128,OH=Math.min(MH,(s.ms.length/OW)|0),re=k=>K(k%OW,(k/OW)|0);
+ genWorld(s.den||1,s.lm||1);const m=S.map;
+ for(let y=0;y<OH;y++)for(let x=0;x<Math.min(OW,CITYW);x++){const i=y*OW+x,k=K(x,y);m[k]=s.ms.charCodeAt(i)-65;S.wmat[k]=s.wm.charCodeAt(i)-48;S.explored[k]=s.ex.charCodeAt(i)===49?1:0}
+ const city=k=>k<NK&&k%MW<CITYW;
+ for(const k of[...S.furn.keys()])if(city(k))S.furn.delete(k);for(const k of[...S.doors.keys()])if(city(k))S.doors.delete(k);for(const k of[...S.piles.keys()])if(city(k))S.piles.delete(k);
+ S.houses=S.houses.filter(h=>h.x0>=CITYW).concat(s.houses||[]);S.gas=S.gas.filter(g=>g.x0>=CITYW);
+ const trunk=new Map();
+ for(const[k,f]of s.furn||[]){if(f.t==='coche'){if(f.link===undefined)trunk.set(k,f);continue}const nf={...f};if(nf.link!==undefined)nf.link=re(nf.link);S.furn.set(re(k),nf)}
+ for(const[k,d]of s.doors||[]){const kk=re(k),x=kk%MW,y=(kk/MW)|0;S.doors.set(kk,{...d,hz:wallish(x-1,y)||wallish(x+1,y)})}
+ for(const[k,a]of s.piles||[])S.piles.set(re(k),a);
+ for(const c of S.cars)carFurn(S.cars.indexOf(c),false);
+ S.cars=(s.cars||[]).map(c=>{const v=!!c.v,t=trunk.get(c.x+c.y*OW);return{...c,cx:c.cx??(v?c.x+1:c.x+2),cy:c.cy??(v?c.y+2:c.y+1),ry:c.ry??((v?Math.PI/2:0)+(c.r||0)),
+  fuel:c.fuel??(Math.random()<.6?rnd(.12,.6):0),ok:c.ok??(Math.random()<.72?1:0),hp:c.hp??100,spd:0,it:c.it??(t&&t.s?t.it||[]:null),tiles:[]}});
+ S.cars.forEach((c,i)=>carFurn(i,true));
+ S.fires=(s.fires||[]).map(f=>({...f,k:re(f.k)}));
+ Object.assign(S,{corpses:s.corpses||[],decals:s.decals||[],gmin:s.gmin,lastDay:s.lastDay,powerOff:s.powerOff,waterOff:s.waterOff,ev:s.ev||{}});
+ const q=s.p;P=Object.assign(mkPlayer(q.x,q.y,q.prof),q);P.st=Object.assign(newStats(),q.st||{});P.wep=q.wi>=0?P.inv[q.wi]:null;delete P.wi;P.act=P.clm=P.vlt=null;P.lv=0;P.h=0;
+ Z=(s.z||[]).map(([x,y,hp,spd,t])=>{const z=newZ(x,y);z.hp=hp;z.spd=spd;if(t===0||t===1)z.t=t;return z});
+ return serial()}
+// texto de una partida importada → partida guardada; devuelve el día en que va
+function importSave(o){if(!o||typeof o!=='object'||!o.ms||!o.p)throw new Error('Eso no parece una partida de Cuarentena');
+ let s;if(o.v===SAVEV&&o.mw===MW&&o.mh===MH)s=o;else if(o.v===2)s=fromV2(o);else throw new Error('Partida de una versión que no conozco (v'+o.v+')');
+ localStorage.setItem(SK,JSON.stringify(s));S=null;P=null;Z=[];return Math.floor(s.gmin/1440)+1}
 function readSave(){try{const s=JSON.parse(localStorage.getItem(SK));return s&&s.v===SAVEV&&s.mw===MW&&s.mh===MH?s:null}catch(e){return null}}
 function load(s){
  S={map:new Uint8Array(MW*MH),wmat:new Uint8Array(MW*MH),explored:new Uint8Array(MW*MH),furn:new Map(s.furn),doors:new Map(s.doors),piles:new Map(s.piles),fence:new Map(s.fence||[]),houses:s.houses,cars:s.cars,corpses:s.corpses||[],decals:s.decals||[],fires:s.fires||[],
@@ -1563,7 +1591,7 @@ function load(s){
 
 /* ================= menús ================= */
 const fmtD=m=>`${Math.floor(m/1440)} d ${Math.floor(m%1440/60)} h`;
-function showMenu(){const s=readSave(),b=$('mCont');if(s){b.classList.remove('off');b.textContent=`Continuar · Día ${Math.floor(s.gmin/1440)+1}`}else b.classList.add('off');
+function showMenu(){const s=readSave(),b=$('mCont');if(s){b.classList.remove('off');b.textContent=`Continuar · Día ${Math.floor(s.gmin/1440)+1}`}else b.classList.add('off');$('mExp').classList.toggle('off',!s);$('xfer').classList.add('off');
  let best=0;try{best=+localStorage.getItem(BK)||0}catch(e){}$('mRec').textContent=best?'Tu mejor marca: '+fmtD(best):'';
  $('menu').classList.remove('off');$('dead').classList.add('off');$('prof').classList.add('off');checkRot()}
 function renderProfs(){$('pg').innerHTML=PROFS.map(p=>{const kit=[...p.kit.map(k=>Array.isArray(k)?k[0]:k)];
@@ -1597,6 +1625,24 @@ $('mNew').addEventListener('click',()=>{audioInit();renderProfs();$('menu').clas
 $('pBack').addEventListener('click',showMenu);
 $('pGo').addEventListener('click',newGame);
 $('mCont').addEventListener('click',()=>{audioInit();const s=readSave();if(s){load(s);start();toast('Partida recuperada')}else showMenu()});
+/* exportar e importar partida: un código de texto para llevarla a otro móvil, al PC o a otro enlace */
+const xMsg=(t,c='')=>{const e=$('xMsg');e.textContent=t;e.className='xmsg '+c};
+function xferOpen(exp){$('menu').classList.add('off');$('xfer').classList.remove('off');$('xT').textContent=exp?'Exportar partida':'Importar partida';
+ $('xS').textContent=exp?'Copia este código (o descarga el archivo) y pégalo en «Importar partida» en el otro móvil, en el PC o en el otro enlace del juego.':'Pega aquí el código de tu partida o abre el archivo que descargaste. Sustituye la partida guardada en este navegador.';
+ $('xExpB').classList.toggle('off',!exp);$('xImpB').classList.toggle('off',exp);$('xLoad').classList.toggle('off',exp);const t=$('xTxt');t.readOnly=exp;t.value='';xMsg('')}
+$('mExp').addEventListener('click',async()=>{xferOpen(1);const raw=localStorage.getItem(SK);if(!raw){xMsg('No hay partida guardada en este navegador','err');return}
+ try{const code=await packSave(raw);$('xTxt').value=code;xMsg(`Código listo (${Math.round(code.length/1024)} KB)`)}catch(e){xMsg('No se pudo preparar el código: '+e.message,'err')}});
+$('mImp').addEventListener('click',()=>xferOpen(0));
+$('xBack').addEventListener('click',showMenu);
+$('xCopy').addEventListener('click',async()=>{const t=$('xTxt');try{await navigator.clipboard.writeText(t.value);xMsg('Copiado. Ahora pégalo en «Importar partida».','ok')}
+ catch(e){t.focus();t.select();try{document.execCommand('copy');xMsg('Copiado. Ahora pégalo en «Importar partida».','ok')}catch(e2){xMsg('No se pudo copiar solo: mantén pulsado el texto, «Seleccionar todo» y «Copiar».','err')}}});
+$('xFile').addEventListener('click',()=>{const t=$('xTxt').value;if(!t)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));
+ a.download=`cuarentena-partida-dia-${(()=>{try{return Math.floor(JSON.parse(localStorage.getItem(SK)).gmin/1440)+1}catch(e){return 0}})()}.txt`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)});
+$('xPaste').addEventListener('click',async()=>{try{$('xTxt').value=await navigator.clipboard.readText();xMsg('Pegado. Pulsa «Cargar esta partida».')}catch(e){$('xTxt').focus();xMsg('Mantén pulsado el cuadro y elige «Pegar».')}});
+$('xOpen').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$('xTxt').value=await f.text();xMsg('Archivo leído. Pulsa «Cargar esta partida».');e.target.value=''});
+$('xLoad').addEventListener('click',async()=>{const t=$('xTxt').value;if(!t.trim()){xMsg('Pega primero el código.','err');return}
+ if(readSave()&&!confirm('Esto sustituye la partida guardada en este navegador. ¿Seguir?'))return;
+ xMsg('Cargando…');try{const d=importSave(await unpackSave(t));showMenu();toast(`Partida importada · Día ${d}`)}catch(e){xMsg(e.message||'Código no válido','err')}});
 $('mHow').addEventListener('click',()=>{$('mHow').outerHTML=`<p class="sub" style="font-size:14px;margin:4px 0 10px">Joystick: pulgar derecho en la mitad derecha. Rojo: atacar (mantén para encarar y retroceder). Empujar: aparta y aturde. Mano: abrir, buscar, conducir, dormir. Botones marrones: atrancar, desmontar, talar, llenar, maletero. Martillo: construir vallas, portones y más. Arriba a la derecha, tu misión: tócala para ver cómo hacerla. Al este de la ciudad está la parcela de tu refugio. Correr y conducir hacen ruido; agachado te ven más tarde. Un mordisco no tiene cura.</p>`});
 $('dNew').addEventListener('click',()=>{renderProfs();$('dead').classList.add('off');$('prof').classList.remove('off')});
 $('dMenu').addEventListener('click',showMenu);

@@ -20,7 +20,8 @@ Juego three.js (r160) de supervivencia zombi, móvil en horizontal y PC. El due�
 - Mapa grande (`drawBigMap`): se dibuja girado 45º como la cámara a partir de `mapBase` (4 px por casilla), con nombres de sitios (`mapLabels`) y colores por tipo de edificio (`HT`).
 - Render: `InstancedMesh` troceado por chunks con frustum culling; `patch(mat,o)` inyecta en los shaders el recorte de paredes, la niebla de guerra y el desvanecido (`fade:1` techos/árboles por fragmento, `fade:2` muebles/coches por objeto).
 - Modelos en `public/m/*.glb` (meshopt). Se cargan con `murl(n)`.
-- Guardado: `localStorage` con formato v3 (`SAVEV`, `mw`, `mh`). Si cambias el formato o el tamaño del mapa, sube la versión y acepta que las partidas viejas se descarten o escribe una migración.
+- Guardado: `localStorage` con formato v3 (`SAVEV`, `mw`, `mh`); `serial()` arma el objeto. Si cambias el formato o el tamaño del mapa, sube la versión y escribe una migración.
+- Exportar/Importar partida (menú): código de texto `CQ1z.`+base64 del JSON con gzip (`src/core/saveio.js`). Importar acepta v3 y las partidas v2 de la versión antigua (artefacto de Claude, mapa 128×128): `fromV2()` genera un mundo nuevo y le pone encima la ciudad guardada.
 
 ## Cómo seguir dividiendo game.js (hacerlo poco a poco, con tests verdes en cada paso)
 1. Mover el estado compartido a `src/core/state.js` como un objeto (`export const G={S:null,P:null,Z:[],...}`) y sustituir los `let` sueltos por `G.S`, `G.P`... Así los módulos pueden leer y escribir sin importaciones cíclicas de `let`.
