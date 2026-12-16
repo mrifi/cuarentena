@@ -6,9 +6,11 @@ import { defineConfig } from '@playwright/test';
 const BASE = process.env.BASE_URL;
 export default defineConfig({
   testDir: 'tests',
-  timeout: 180_000,
+  timeout: 240_000,
   expect: { timeout: 60_000 },
   retries: process.env.CI ? 1 : 0,
+  // en GitHub, sin GPU, dos navegadores a la vez se quitan CPU y el juego va a 1-2 FPS
+  workers: process.env.CI ? 1 : undefined,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: BASE || 'http://localhost:4173',
