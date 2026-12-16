@@ -230,6 +230,9 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 .opts input{width:22px;height:22px;accent-color:var(--red)}
 .opts select{font:inherit;background:#1e2421;color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 8px}
 .prow{display:flex;gap:10px;max-width:520px}.prow .big{margin:0}
+#menu .prow{margin-bottom:9px}#menu .prow .big{font-size:14.5px;min-height:44px}
+#xfer textarea{width:100%;height:120px;resize:vertical;background:#141816;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:11px/1.35 ui-monospace,Menlo,monospace;word-break:break-all;margin-bottom:6px}
+#xfer .prow{margin-bottom:9px}.xlab{display:flex;align-items:center;justify-content:center;cursor:pointer}.xmsg{min-height:20px;font-size:14px;color:var(--mut);margin:0 0 8px}.xmsg.err{color:#ff8a7a}.xmsg.ok{color:#9fe0a0}
 #dead{background:#0b0d0c url(tex/keyart.jpg) center/cover no-repeat}
 #dead .ttl{color:#f0d6cf}
 #zz{position:fixed;inset:0;background:#000;display:grid;place-items:center;font-size:26px;color:var(--mut);animation:tin .5s}
@@ -246,8 +249,20 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
     <p class="sub">El barrio está cerrado. La radio calla. Busca comida, atranca las puertas, aprende a sobrevivir y cuenta los días.</p>
     <button id="mCont" class="big off">Continuar</button>
     <button id="mNew" class="big">Nueva partida</button>
-    <button id="mHow" class="big alt">Cómo se juega</button>
+    <div class="prow"><button id="mHow" class="big alt">Cómo se juega</button><button id="mExp" class="big alt off">Exportar</button><button id="mImp" class="big alt">Importar</button></div>
     <p id="mRec" class="rec"></p>
+  </div>
+</div>
+<div id="xfer" class="scr off">
+  <div class="mc">
+    <h2 id="xT" class="h">Exportar partida</h2>
+    <p id="xS" class="sub"></p>
+    <textarea id="xTxt" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    <p id="xMsg" class="xmsg"></p>
+    <div id="xExpB" class="prow"><button id="xCopy" class="big">Copiar código</button><button id="xFile" class="big alt">Descargar archivo</button></div>
+    <div id="xImpB" class="prow"><button id="xPaste" class="big alt">Pegar</button><label class="big alt xlab">Abrir archivo<input id="xOpen" type="file" accept=".txt,.json,text/plain,application/json" hidden></label></div>
+    <button id="xLoad" class="big">Cargar esta partida</button>
+    <button id="xBack" class="big alt">Volver</button>
   </div>
 </div>
 <div id="prof" class="scr off">
